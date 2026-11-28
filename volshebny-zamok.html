@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090d1b">
+<meta name="description" content="Волшебный замок — атмосферный платформер о юном чародее. Собирай кристаллы, обходи ловушки и исследуй башни замка.">
+<title>Волшебный замок — Ученик чародея</title>
+<style>
+:root{color-scheme:dark;--ink:#eaf1ff;--muted:#9baed0;--blue:#8eb8ff;--violet:#b69aff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:Inter,ui-rounded,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 10%,#202c50 0,#10172b 42%,#070a13 100%);display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,24px);touch-action:pan-y}
+button{font:inherit;color:inherit}
+.shell{width:min(1120px,100%);display:flex;flex-direction:column;gap:12px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#344d83,#6c53a8);box-shadow:0 8px 26px #647eff35;font-size:23px}
+.brand h1{font-size:clamp(15px,2vw,20px);letter-spacing:.02em;white-space:nowrap}
+.brand p{font-size:11px;color:#93a6c9;letter-spacing:.16em;text-transform:uppercase;margin-top:2px}
+.top-actions{display:flex;gap:8px}
+.icon-btn,.pill-btn{border:1px solid #536a9a88;background:#111a2dcc;border-radius:13px;min-height:40px;padding:0 13px;cursor:pointer;transition:.18s}
+.icon-btn{width:42px;padding:0;font-size:17px}
+.icon-btn:hover,.pill-btn:hover{background:#26375b;border-color:#8aaeff;transform:translateY(-1px)}
+.game-frame{position:relative;padding:10px;border:1px solid #647cae66;border-radius:24px;background:linear-gradient(145deg,#1c2945,#0d1426 60%);box-shadow:0 24px 70px #0009,0 0 45px #678fff17,inset 0 1px #ffffff12}
+.canvas-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#0b1120}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
+.hud-group{display:flex;gap:7px;flex-wrap:wrap}
+.hud-chip{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:12px;background:#09101dcc;border:1px solid #7794c755;backdrop-filter:blur(8px);font-size:13px;font-weight:700;box-shadow:0 4px 16px #0003}
+.hud-chip b{font-variant-numeric:tabular-nums}
+.hud-right{margin-left:auto}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#07102055,#070b18a8);backdrop-filter:blur(5px);text-align:center}
+.panel{width:min(470px,94%);padding:clamp(18px,4vw,32px);border:1px solid #91a9dc55;border-radius:22px;background:linear-gradient(150deg,#1b2948f2,#11182cf5);box-shadow:0 24px 70px #0009,inset 0 1px #ffffff12}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#a8bce2;margin-bottom:10px}
+.panel h2{font-size:clamp(26px,4.2vw,42px);line-height:1.05;margin-bottom:12px;background:linear-gradient(90deg,#f3f6ff,#b9c9ff 55%,#d7baff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel p{color:#b4c2dd;font-size:14px;line-height:1.55;margin:0 auto 18px;max-width:370px}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
+.primary,.secondary{border-radius:13px;padding:11px 18px;border:1px solid transparent;font-weight:750;cursor:pointer;transition:.18s}
+.primary{color:#10172b;background:linear-gradient(135deg,#d9e6ff,#9dbdff 55%,#c6a9ff);box-shadow:0 8px 24px #91aaff33}
+.secondary{background:#263657;color:#e5edff;border-color:#728ab966}
+.primary:hover,.secondary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.small-note{font-size:11px;color:#8499bf;margin-top:15px}
+.bottomline{display:flex;justify-content:space-between;gap:12px;color:#879abd;font-size:12px;padding:0 5px}
+.bottomline strong{color:#bdcbee;font-weight:650}
+.touch-controls{position:absolute;inset:auto 12px 12px;display:none;justify-content:space-between;align-items:end;pointer-events:none}
+.touch-cluster{display:flex;gap:9px;pointer-events:auto}
+.touch-btn{width:58px;height:58px;border-radius:18px;border:1px solid #c5d5ff66;background:#0c1730b8;backdrop-filter:blur(8px);font-size:24px;box-shadow:0 5px 18px #0005;touch-action:none}
+.touch-btn:active,.touch-btn.down{background:#647fc5a8;transform:scale(.96)}
+.touch-jump{width:72px;height:72px;border-radius:23px;background:#4d4388bb;border-color:#c5aaff88;font-size:27px}
+@media (pointer:coarse){.touch-controls{display:flex}.bottomline{font-size:10px}}
+@media(max-width:650px){body{padding:7px}.shell{gap:7px}.game-frame{padding:5px;border-radius:16px}.canvas-wrap{border-radius:12px}.brand-mark{width:34px;height:34px;border-radius:11px}.brand p{font-size:9px}.topbar{gap:5px}.icon-btn{width:36px;min-height:36px}.hud{inset:7px 7px auto}.hud-chip{padding:5px 7px;font-size:11px;gap:4px}.bottomline{display:none}.touch-btn{width:48px;height:48px;border-radius:15px}.touch-jump{width:62px;height:62px}}
+@media(max-height:520px) and (orientation:landscape){body{padding:4px}.shell{width:min(1000px,96vw);gap:5px}.topbar{display:none}.game-frame{padding:4px}.bottomline{display:none}.touch-btn{width:45px;height:45px}.touch-jump{width:56px;height:56px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">✦</div><div><h1>Волшебный замок</h1><p>Ученик чародея</p></div></div>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" aria-label="Звук" title="Звук">♫</button>
+      <button class="icon-btn" id="pauseBtn" aria-label="Пауза" title="Пауза">Ⅱ</button>
+      <button class="icon-btn" id="restartBtn" aria-label="Начать заново" title="Начать заново">↻</button>
+    </div>
+  </header>
+  <section class="game-frame">
+    <div class="canvas-wrap">
+      <canvas id="game" width="960" height="540" aria-label="Игровое поле Волшебного замка"></canvas>
+      <div class="hud">
+        <div class="hud-group">
+          <div class="hud-chip">🪙 <b id="coins">0</b></div>
+          <div class="hud-chip">💎 <b id="gems">0</b></div>
+          <div class="hud-chip">♥ <b id="lives">3</b></div>
+        </div>
+        <div class="hud-group hud-right"><div class="hud-chip">🏰 <b id="level">1 / 3</b></div></div>
+      </div>
+      <div class="touch-controls" id="touchControls">
+        <div class="touch-cluster">
+          <button class="touch-btn" data-control="left" aria-label="Влево">←</button>
+          <button class="touch-btn" data-control="right" aria-label="Вправо">→</button>
+        </div>
+        <button class="touch-btn touch-jump" data-control="jump" aria-label="Прыжок">↑</button>
+      </div>
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <div class="eyebrow">Приключение начинается</div>
+          <h2 id="overlayTitle">Тайна трёх башен</h2>
+          <p id="overlayText">Ты — ученик чародея. Пройди три части замка, собирай монеты и кристаллы, избегай обитателей башен и доберись до портала.</p>
+          <div class="actions">
+            <button class="primary" id="mainAction">Начать игру</button>
+            <button class="secondary" id="levelSelect">Выбрать главу</button>
+          </div>
+          <div class="small-note" id="overlayNote">← → / A D — движение · Пробел / W / ↑ — прыжок</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer class="bottomline"><span><strong>Управление:</strong> ← → / A D — идти · Пробел / W / ↑ — прыгать</span><span id="saveLabel">Прогресс сохраняется на этом устройстве</span></footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const W=960,H=540,GROUND=468,GRAVITY=.62,SPEED=4.2,JUMP=-12.5;
+const LEVELS=[
+ {name:'Лунный двор',sky:['#101a35','#26385d','#17233b'],length:4300,accent:'#9abaff',platforms:23},
+ {name:'Забытые галереи',sky:['#17132f','#3a285b','#201b3d'],length:4650,accent:'#c1a0ff',platforms:25},
+ {name:'Башня звёзд',sky:['#0d2030','#214a5c','#132c3b'],length:5000,accent:'#7ee5dc',platforms:27}
+];
+let scene='menu',levelIndex=0,levelData=null,player=null,camera=0,coins=[],enemies=[],platforms=[],particles=[],decor=[],checkpoint=null,portal=null;
+let coinCount=0,gemCount=0,lives=3,levelCoins=0,frame=0,lastTime=0,elapsed=0,muted=false,audio=null,keys={left:false,right:false,jump:false},jumpQueued=false;
+let unlocked=Number(localStorage.getItem('wizardUnlocked')||1),best=Number(localStorage.getItem('wizardBest')||0);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rand(a,b+1));
+function sound(freq=440,dur=.08,type='sine',vol=.035){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function updateHUD(){$('coins').textContent=coinCount;$('gems').textContent=gemCount;$('lives').textContent=lives;$('level').textContent=(levelIndex+1)+' / '+LEVELS.length}
+function save(){localStorage.setItem('wizardUnlocked',String(unlocked));localStorage.setItem('wizardBest',String(best))}
+function showOverlay(title,text,button='Продолжить',note=''){ $('overlayTitle').textContent=title;$('overlayText').textContent=text;$('mainAction').textContent=button;$('overlayNote').textContent=note;$('overlay').style.display='grid'}
+function hideOverlay(){$('overlay').style.display='none'}
+function buildLevel(index){
+ levelIndex=index;levelData=LEVELS[index];platforms=[];coins=[];enemies=[];particles=[];decor=[];camera=0;coinCount=0;gemCount=0;levelCoins=0;lives=3;
+ platforms.push({x:0,y:GROUND,w:levelData.length,h:72,type:'floor'});
+ let x=80,y=GROUND-18,w=190;
+ platforms.push({x,y,w,h:18,type:'stone'});
+ const count=levelData.platforms;
+ for(let i=0;i<count;i++){
+   const gap=ri(112,164),nw=ri(95,150);x+=w+gap;
+   if(x>levelData.length-330)break;
+   let ny=clamp(y+ri(-92,64),175,GROUND-55);
+   if(y-ny>112)ny=y-105;if(ny-y>70)ny=y+65;
+   const p={x,y:ny,w:nw,h:17,type:Math.random()<.48?'magic':'stone'};platforms.push(p);
+   const n=ri(1,2);for(let j=0;j<n;j++)coins.push({x:x+nw*(j+1)/(n+1),y:ny-31,r:10,type:Math.random()<.22?'gem':'coin',got:false,phase:rand(0,6)});
+   if(Math.random()<.42)enemies.push({x:x+nw/2-14,y:ny-27,w:28,h:26,base:x+nw/2-14,range:Math.min(35,nw/3),dir:Math.random()<.5?1:-1,alive:true,type:Math.random()<.5?'mushroom':'wisp',phase:rand(0,6)});
+   y=ny;w=nw;
+ }
+ const last=platforms[platforms.length-1];
+ portal={x:levelData.length-145,y:last.y-72,w:42,h:72};
+ checkpoint={x:Math.floor(levelData.length*.52),y:GROUND-52,active:false};
+ // A few floating treasure trails, never too far above the reachable area.
+ for(let i=0;i<9;i++){let px=ri(260,levelData.length-260),py=ri(250,GROUND-115);coins.push({x:px,y:py,r:10,type:Math.random()<.3?'gem':'coin',got:false,phase:rand(0,6)})}
+ for(let i=0;i<45;i++)decor.push({x:rand(0,levelData.length),y:rand(70,GROUND-15),r:rand(1,2.4),a:rand(.2,.8),phase:rand(0,6)});
+ player={x:90,y:GROUND-70,w:27,h:42,vx:0,vy:0,ground:false,face:1,inv:90,coyote:0,anim:0,spawnX:90};
+ updateHUD();
+}
+function startLevel(index){buildLevel(index);scene='playing';elapsed=0;hideOverlay();lastTime=performance.now();sound(560,.12);requestAnimationFrame(loop)}
+function resetLevel(){startLevel(levelIndex)}
+function completeLevel(){scene='levelwin';sound(760,.18);setTimeout(()=>sound(980,.25),120);unlocked=Math.max(unlocked,Math.min(LEVELS.length,levelIndex+2));best=Math.max(best,coinCount+gemCount*5);save();showOverlay(levelIndex===LEVELS.length-1?'Замок спасён!':'Глава пройдена!',levelIndex===LEVELS.length-1?'Ты собрал магические знаки и открыл тайну трёх башен. Отличная работа!':'Портал перенёс тебя дальше. В следующей главе испытания станут сложнее.','Следующая глава','Собрано: '+coinCount+' монет и '+gemCount+' кристаллов');$('mainAction').onclick=()=>{if(levelIndex<LEVELS.length-1)startLevel(levelIndex+1);else{showOverlay('Ты — настоящий чародей!','Все три башни пройдены. Можешь начать приключение заново или выбрать главу.','Играть снова');$('mainAction').onclick=()=>startLevel(0)}}}
+function loseLife(){if(player.inv>0||scene!=='playing')return;lives--;updateHUD();sound(130,.2,'sawtooth');if(lives<=0){scene='gameover';best=Math.max(best,coinCount+gemCount*5);save();showOverlay('Попробуем ещё раз?','На этот раз ты знаешь больше о ловушках замка. Твои собранные сокровища за попытку: '+coinCount+' монет и '+gemCount+' кристаллов.','Повторить');$('mainAction').onclick=resetLevel;return}
+ player.x=checkpoint.active?checkpoint.x-30:player.spawnX;player.y=checkpoint.active?checkpoint.y-48:GROUND-70;player.vx=player.vy=0;player.inv=110;camera=clamp(player.x-W*.35,0,levelData.length-W)}
+function update(dt){
+ if(scene!=='playing')return;elapsed+=dt;frame++;
+ const p=player,step=dt/16.67;
+ if(keys.left){p.vx=-SPEED;p.face=-1}else if(keys.right){p.vx=SPEED;p.face=1}else p.vx*=Math.pow(.78,step);
+ if(Math.abs(p.vx)<.12)p.vx=0;
+ if(p.ground)p.coyote=8;else p.coyote=Math.max(0,p.coyote-step);
+ if(jumpQueued&&(p.ground||p.coyote>0)){p.vy=JUMP;p.ground=false;p.coyote=0;sound(330,.08,'triangle');}
+ jumpQueued=false;
+ p.vy=Math.min(17,p.vy+GRAVITY*step);p.x=clamp(p.x+p.vx*step,0,levelData.length-p.w);const oldBottom=p.y+p.h;p.y+=p.vy*step;p.ground=false;
+ for(const pl of platforms){if(p.x+p.w>pl.x&&p.x<pl.x+pl.w&&p.vy>=0&&oldBottom<=pl.y+8&&p.y+p.h>=pl.y){p.y=pl.y-p.h;p.vy=0;p.ground=true}}
+ if(p.y>H+80){loseLife();return}
+ if(p.inv>0)p.inv-=step;p.anim+=Math.abs(p.vx)*.08*step;
+ for(const c of coins){if(c.got)continue;const dx=p.x+p.w/2-c.x,dy=p.y+p.h/2-c.y;if(dx*dx+dy*dy<29*29){c.got=true;if(c.type==='gem'){gemCount++;sound(880,.13,'sine')}else{coinCount++;sound(620,.07,'sine')}levelCoins++;for(let k=0;k<8;k++)particles.push({x:c.x,y:c.y,vx:rand(-2,2),vy:rand(-3,0),life:28,color:c.type==='gem'?'#86f4ff':'#ffdb79'});updateHUD()}}
+ if(!checkpoint.active&&Math.abs(p.x-checkpoint.x)<35){checkpoint.active=true;showTiny('Контрольная точка сохранена');sound(520,.2,'triangle')}
+ for(const e of enemies){if(!e.alive)continue;e.x+=e.dir*.75*step;if(Math.abs(e.x-e.base)>e.range)e.dir*=-1;const hit=p.x<e.x+e.w-3&&p.x+p.w>e.x+3&&p.y<e.y+e.h&&p.y+p.h>e.y;if(hit){if(p.vy>1&&p.y+p.h-e.y<16){e.alive=false;p.vy=-8;coinCount++;updateHUD();sound(220,.1,'square')}else{loseLife();return}}}
+ if(p.x+p.w>portal.x&&p.x<portal.x+portal.w&&p.y+p.h>portal.y+10){completeLevel();return}
+ const target=clamp(p.x-W*.34,0,levelData.length-W);camera+=(target-camera)*.12;
+ for(const q of particles){q.x+=q.vx*step;q.y+=q.vy*step;q.vy+=.12*step;q.life-=step}particles=particles.filter(q=>q.life>0);
+}
+let toast='',toastUntil=0;function showTiny(s){toast=s;toastUntil=performance.now()+1800}
+function draw(){
+ ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,levelData?levelData.sky[0]:'#101a35');sky.addColorStop(.58,levelData?levelData.sky[1]:'#26385d');sky.addColorStop(1,levelData?levelData.sky[2]:'#17233b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // Moon and distant silhouettes
+ ctx.save();ctx.globalAlpha=.9;ctx.shadowColor='#d7e5ff';ctx.shadowBlur=35;ctx.fillStyle='#dce8ff';ctx.beginPath();ctx.arc(790,92,34,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#aabbd8';ctx.beginPath();ctx.arc(778,83,6,0,7);ctx.arc(803,103,8,0,7);ctx.fill();ctx.restore();
+ ctx.fillStyle='#111b31';ctx.beginPath();ctx.moveTo(0,GROUND);for(let i=0;i<=18;i++){const xx=i*65-(camera*.13%65),yy=GROUND-95-Math.sin(i*.8)*35;ctx.lineTo(xx,yy)}ctx.lineTo(W,GROUND);ctx.fill();
+ for(const d of decor){const x=d.x-camera*.32;if(x< -10||x>W+10)continue;ctx.globalAlpha=d.a*(.65+.35*Math.sin(frame*.025+d.phase));ctx.fillStyle='#d1e5ff';ctx.beginPath();ctx.arc(x,d.y,d.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.save();ctx.translate(-camera,0);
+ // Atmospheric towers behind platforms
+ for(let x=130;x<levelData.length;x+=430){ctx.fillStyle='#172540';ctx.fillRect(x,GROUND-155,58,155);ctx.fillRect(x-9,GROUND-164,76,12);ctx.beginPath();ctx.moveTo(x-7,GROUND-164);ctx.lineTo(x+29,GROUND-220);ctx.lineTo(x+65,GROUND-164);ctx.fill();ctx.fillStyle='#41577f';ctx.fillRect(x+25,GROUND-130,7,30)}
+ for(const pl of platforms){if(pl.x+pl.w<camera-20||pl.x>camera+W+20)continue;if(pl.type==='floor'){ctx.fillStyle='#18243a';ctx.fillRect(pl.x,pl.y,pl.w,pl.h);ctx.fillStyle='#314466';ctx.fillRect(pl.x,pl.y,pl.w,4);for(let x=pl.x+12;x<pl.x+pl.w;x+=52){ctx.fillStyle='#22324d';ctx.fillRect(x,pl.y+12,42,18);ctx.fillStyle='#344966';ctx.fillRect(x+5,pl.y+15,30,4)}}else{ctx.shadowColor=pl.type==='magic'?'#9c7bff':'#77a8ed';ctx.shadowBlur=pl.type==='magic'?16:9;ctx.fillStyle=pl.type==='magic'?'#493b78':'#405777';round(pl.x,pl.y,pl.w,pl.h,6);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=pl.type==='magic'?'#b9a2ff':'#7893ba';round(pl.x+6,pl.y+2,pl.w-12,5,3);ctx.fill();}}
+ // checkpoint marker
+ ctx.save();ctx.shadowColor=checkpoint.active?'#75ffb5':'#ffca78';ctx.shadowBlur=18;ctx.fillStyle=checkpoint.active?'#68e5a5':'#e6b66e';ctx.fillRect(checkpoint.x-3,GROUND-64,6,64);ctx.beginPath();ctx.moveTo(checkpoint.x,GROUND-63);ctx.lineTo(checkpoint.x+32,GROUND-52);ctx.lineTo(checkpoint.x,GROUND-40);ctx.fill();ctx.restore();
+ // portal
+ const pulse=1+Math.sin(frame*.07)*.08;ctx.save();ctx.translate(portal.x+portal.w/2,portal.y+portal.h/2);ctx.scale(pulse,1);ctx.shadowColor=levelData.accent;ctx.shadowBlur=28;ctx.strokeStyle=levelData.accent;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,19,33,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#9dcaff22';ctx.fill();ctx.restore();
+ for(const c of coins){if(c.got)continue;const bob=Math.sin(frame*.07+c.phase)*4;ctx.save();ctx.translate(c.x,c.y+bob);ctx.shadowColor=c.type==='gem'?'#78edff':'#ffdb6e';ctx.shadowBlur=16;if(c.type==='gem'){ctx.fillStyle='#61dfff';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(9,-2);ctx.lineTo(5,11);ctx.lineTo(-5,11);ctx.lineTo(-9,-2);ctx.closePath();ctx.fill();ctx.fillStyle='#d8fbff';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(4,-1);ctx.lineTo(0,5);ctx.lineTo(-4,-1);ctx.fill()}else{ctx.fillStyle='#f6c94e';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.fillStyle='#fff0a5';ctx.beginPath();ctx.arc(-2,-2,5,0,7);ctx.fill();ctx.fillStyle='#986b1e';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',0,1)}ctx.restore()}
+ for(const e of enemies){if(!e.alive)continue;ctx.save();ctx.translate(e.x,e.y+Math.sin(frame*.08+e.phase)*2);if(e.type==='mushroom'){ctx.fillStyle='#f0d9c0';round(8,10,13,16,5);ctx.fill();ctx.fillStyle='#df5c70';ctx.beginPath();ctx.arc(14,11,15,Math.PI,0);ctx.fill();ctx.fillRect(0,10,28,5);ctx.fillStyle='#fff0df';ctx.beginPath();ctx.arc(8,7,3,0,7);ctx.arc(20,5,2.5,0,7);ctx.fill()}else{ctx.shadowColor='#85eaff';ctx.shadowBlur=18;ctx.fillStyle='#8cecff';ctx.beginPath();ctx.arc(14,13,12,0,7);ctx.fill();ctx.fillStyle='#31517a';ctx.beginPath();ctx.arc(10,11,2,0,7);ctx.arc(18,11,2,0,7);ctx.fill()}ctx.restore()}
+ if(player){ctx.save();if(player.inv>0&&Math.floor(player.inv/5)%2===0)ctx.globalAlpha=.45;ctx.translate(player.x+player.w/2,player.y+player.h/2);if(player.face<0)ctx.scale(-1,1);const bob=player.ground?Math.sin(player.anim)*1.5:0;ctx.translate(0,bob);ctx.shadowColor='#9bbdff';ctx.shadowBlur=13;ctx.fillStyle='#334f86';round(-12,-1,24,21,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#e8c6a7';ctx.beginPath();ctx.arc(0,-13,10,0,7);ctx.fill();ctx.fillStyle='#6b4e9e';ctx.beginPath();ctx.moveTo(-11,-19);ctx.lineTo(0,-39);ctx.lineTo(11,-19);ctx.closePath();ctx.fill();ctx.fillStyle='#f0d5ff';ctx.fillRect(-2,-30,4,8);ctx.fillStyle='#20253b';ctx.beginPath();ctx.arc(4,-14,1.8,0,7);ctx.fill();ctx.fillStyle='#8fc1ff';ctx.fillRect(-9,18,7,5);ctx.fillRect(3,18,7,5);ctx.restore()}
+ for(const q of particles){ctx.globalAlpha=clamp(q.life/28,0,1);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,3,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.restore();
+ if(toast&&performance.now()<toastUntil){ctx.fillStyle='#101a2ddd';round(W/2-150,70,300,38,12);ctx.fill();ctx.fillStyle='#d9e8ff';ctx.font='600 14px system-ui';ctx.textAlign='center';ctx.fillText(toast,W/2,94)}
+}
+function round(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):(ctx.rect(x,y,w,h));}
+function loop(t){if(scene!=='playing')return;const dt=Math.min(34,t-lastTime||16.67);lastTime=t;update(dt);draw();if(scene==='playing')requestAnimationFrame(loop)}
+function setPause(){if(scene==='playing'){scene='paused';showOverlay('Пауза','Передохни. Твой прогресс в этой главе сохранён до перезагрузки страницы.','Продолжить','Нажми кнопку, чтобы вернуться в игру.');$('mainAction').onclick=()=>{scene='playing';hideOverlay();lastTime=performance.now();requestAnimationFrame(loop)}}}
+function menu(){scene='menu';showOverlay('Тайна трёх башен','Ты — ученик чародея. Пройди три части замка, собирай монеты и кристаллы, избегай обитателей башен и доберись до портала.','Начать игру','← → / A D — движение · Пробел / W / ↑ — прыжок');$('mainAction').onclick=()=>startLevel(0);$('levelSelect').style.display='inline-block'}
+function selectChapter(){const available=[];for(let i=0;i<unlocked;i++)available.push((i+1)+'. '+LEVELS[i].name);showOverlay('Выбор главы',available.join('   •   '),'Глава 1','Доступны главы: '+available.join(' | '));$('mainAction').onclick=()=>startLevel(0);$('levelSelect').textContent='Глава 2';$('levelSelect').onclick=()=>{if(unlocked>=2)startLevel(1);else showOverlay('Глава закрыта','Сначала пройди предыдущую главу.','Понятно');};}
+$('mainAction').onclick=()=>startLevel(0);$('levelSelect').onclick=selectChapter;
+$('pauseBtn').onclick=setPause;$('restartBtn').onclick=()=>{if(levelData)resetLevel();else startLevel(0)};
+$('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'♫̸':'♫';if(!muted)sound(600,.08)};
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' ','w','a','d'].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true;if(k===' '||k==='arrowup'||k==='w'){if(!keys.jump)jumpQueued=true;keys.jump=true}if(k==='escape'||k==='p')setPause();if(k==='r'&&levelData)resetLevel()});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false;if(k===' '||k==='arrowup'||k==='w')keys.jump=false});
+document.querySelectorAll('[data-control]').forEach(btn=>{const c=btn.dataset.control;const down=e=>{e.preventDefault();btn.classList.add('down');if(c==='jump'){if(!keys.jump)jumpQueued=true;keys.jump=true}else keys[c]=true};const up=e=>{e.preventDefault();btn.classList.remove('down');if(c==='jump')keys.jump=false;else keys[c]=false};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='playing')setPause()});
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.beginPath();this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this}}
+buildLevel(0);scene='menu';draw();menu();
+})();
+</script>
+</body>
+</html>
